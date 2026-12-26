@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:,">
   <title>ITI COPA - 100 महत्वपूर्ण MCQs (सचित्र / Images के साथ)</title>
   <style>
     :root {
@@ -41,6 +42,39 @@
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      color: var(--text);
+      text-decoration: none;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+    }
+    .profile:hover { border-color: var(--accent); }
+    .profile img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .profile-name {
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.85rem;
+      font-weight: 700;
     }
     input, select, button {
       background: var(--card-inner);
@@ -91,4 +125,272 @@
       background: rgba(56, 189, 248, 0.15);
       color: var(--accent);
       padding: 2px 8px;
-      border-radius:
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .question { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; }
+    .options { display: grid; gap: 8px; }
+    .option {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .option.correct { border-color: var(--ok); background: rgba(16,185,129,.16); }
+    .option.wrong { border-color: var(--bad); background: rgba(239,68,68,.16); }
+    .option:disabled { cursor: default; }
+    .explain {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent);
+      background: rgba(56,189,248,.08);
+      border-radius: 6px;
+      color: #dbeafe;
+    }
+    .explain.show { display: block; }
+    @media (max-width: 600px) {
+      h1 { font-size: 1.15rem; }
+      .wrap { padding: 0 8px; }
+      .controls { display: grid; }
+      input { width: 100%; }
+      .header-row { align-items: center; }
+      .profile-name { display: none; }
+      .profile { padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="header-row">
+        <div>
+          <h1>ITI COPA - 100 महत्वपूर्ण MCQs</h1>
+          <div class="sub">सचित्र/Computer Knowledge Practice - हिंदी</div>
+        </div>
+        <a class="profile" href="https://github.com/anilvaishnavsihana-spec" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile: anilvaishnavsihana-spec">
+          <img src="https://github.com/anilvaishnavsihana-spec.png" alt="anilvaishnavsihana-spec" />
+          <span class="profile-name">anilvaishnavsihana-spec</span>
+        </a>
+      </div>
+      <div class="controls">
+        <input id="search" type="search" placeholder="प्रश्न खोजें..." />
+        <select id="topic" aria-label="Topic">
+          <option value="">सभी विषय</option>
+        </select>
+        <button id="reset" type="button">Reset</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="stats">
+      <div class="pill">कुल: <strong id="total">0</strong></div>
+      <div class="pill">सही: <strong id="correct">0</strong></div>
+      <div class="pill">गलत: <strong id="wrong">0</strong></div>
+      <div class="pill">कुलांक: <strong id="score">0</strong></div>
+    </div>
+    <div id="questions"></div>
+  </main>
+  <script>
+    const mcqs = [
+      {topic:"Computer Basics",q:"कंप्यूटर का मुख्य मस्तिष्क किसे कहा जाता है?",o:["RAM","CPU","Hard Disk","Monitor"],a:1,e:"CPU यानी Central Processing Unit कंप्यूटर का मुख्य processing भाग है।"},
+      {topic:"Computer Basics",q:"RAM का पूरा नाम क्या है?",o:["Read All Memory","Random Access Memory","Run Access Memory","Read And Move"],a:1,e:"RAM का पूरा नाम Random Access Memory है।"},
+      {topic:"Computer Basics",q:"ROM किस प्रकार की memory है?",o:["Volatile","Non-volatile","Temporary","Cache only"],a:1,e:"ROM Non-volatile memory है और इसमें data बिजली बंद होने पर भी रहता है।"},
+      {topic:"Computer Basics",q:"कौन-सा इनपुट डिवाइस नहीं है?",o:["Keyboard","Mouse","Scanner","Printer"],a:3,e:"Printer एक आउटपुट डिवाइस है।"},
+      {topic:"Computer Basics",q:"कौन-सा आउटपुट डिवाइस है?",o:["Joystick","Microphone","Monitor","Scanner"],a:2,e:"Monitor कंप्यूटर से दृश्य आउटपुट दिखाता है।"},
+      {topic:"Computer Basics",q:"CD-ROM किस category में आता है?",o:["Primary storage","Secondary storage","CPU","Cache"],a:1,e:"CD-ROM secondary storage device है।"},
+      {topic:"Computer Basics",q:"कंप्यूटर boot होने पर कौन-सा software load होता है?",o:["Antivirus","Operating System","Word Processor","Browser"],a:1,e:"Boot प्रक्रिया में सबसे पहले operating system load होता है।"},
+      {topic:"Computer Basics",q:"कंप्यूटर की स्थायी memory कौन-सी है?",o:["RAM","Cache","ROM","Register"],a:2,e:"ROM स्थायी या long-term instructions के लिए उपयोग होती है।"},
+      {topic:"Computer Basics",q:"Byte में कितने bits होते हैं?",o:["4","8","16","32"],a:1,e:"एक byte में 8 bits होते हैं।"},
+      {topic:"Computer Basics",q:"1 KB लगभग कितना है?",o:["100 bytes","1024 bytes","1000 bits","1024 MB"],a:1,e:"Binary system में 1 KB = 1024 bytes।"},
+
+      {topic:"Operating System",q:"Windows किस प्रकार का software है?",o:["Application","Operating System","Hardware","Compiler"],a:1,e:"Windows एक operating system है।"},
+      {topic:"Operating System",q:"Linux किस प्रकार का software है?",o:["Open-source OS","Printer","Browser","Database"],a:0,e:"Linux एक open-source operating system है।"},
+      {topic:"Operating System",q:"Desktop की स्क्रीन पर छोटे graphics जिन्हें क्या कहते हैं?",o:["Icons","Folders","Drivers","Tools"],a:0,e:"Desktop पर program या shortcut के प्रतीक icons कहलाते हैं।"},
+      {topic:"Operating System",q:"फ़ाइलें किसमें व्यवस्थित रखी जाती हैं?",o:["Folders","Pixels","Ports","Registers"],a:0,e:"Files को folders/directories में व्यवस्थित किया जाता है।"},
+      {topic:"Operating System",q:"Recycle Bin का उपयोग किस लिए है?",o:["Temporary deleted files","RAM बढ़ाने","Internet चलाने","Printing"],a:0,e:"Recycle Bin में हटाई गई files अस्थायी रूप से रखी जाती हैं।"},
+      {topic:"Operating System",q:"Windows में नया folder बनाने का shortcut क्या है?",o:["Ctrl+F","Ctrl+N","Ctrl+Shift+N","Alt+F4"],a:2,e:"Windows में Ctrl+Shift+N से नया folder बनता है।"},
+      {topic:"Operating System",q:"Task Manager खोलने का shortcut कौन-सा है?",o:["Ctrl+Alt+Delete","Alt+Tab","Ctrl+C","Win+E"],a:0,e:"Ctrl+Alt+Delete से security screen और Task Manager उपलब्ध होता है।"},
+      {topic:"Operating System",q:"Explorer/This PC खोलने का shortcut क्या है?",o:["Win+E","Win+D","Win+L","Alt+F4"],a:0,e:"Win+E से File Explorer खुलता है।"},
+      {topic:"Operating System",q:"किसी चल रहे app को बंद करने का shortcut?",o:["Alt+F4","Ctrl+F4","Ctrl+S","Alt+S"],a:0,e:"Alt+F4 सक्रिय window बंद करता है।"},
+      {topic:"Operating System",q:"कंप्यूटर को लॉक करने का shortcut?",o:["Win+L","Win+M","Win+D","Ctrl+L"],a:0,e:"Win+L से Windows session लॉक होता है।"},
+
+      {topic:"MS Office",q:"MS Word किस कार्य के लिए है?",o:["Word processing","Database","Presentation","Accounting"],a:0,e:"MS Word word processing application है।"},
+      {topic:"MS Office",q:"MS Excel किसका extension है?",o:[".docx",".xlsx",".pptx",".pdf"],a:1,e:"Excel workbooks का आधुनिक extension .xlsx है।"},
+      {topic:"MS Office",q:"Excel में कुल योग निकालने का common formula?",o:["=SUM()","=ADD()","=TOTAL()","=PLUS()"],a:0,e:"Excel में कुल योग के लिए =SUM(range) उपयोग होता है।"},
+      {topic:"MS Office",q:"MS PowerPoint किसके लिए है?",o:["Presentation","Spreadsheets","Email","Antivirus"],a:0,e:"PowerPoint presentations बनाने के लिए है।"},
+      {topic:"MS Office",q:"Excel में =AVERAGE(A1:A5) क्या करता है?",o:["योग","औसत","Maximum","Count"],a:1,e:"AVERAGE selected cells का arithmetic average बताता है।"},
+      {topic:"MS Office",q:"Word में bold लगाने का shortcut?",o:["Ctrl+B","Ctrl+I","Ctrl+U","Ctrl+D"],a:0,e:"Ctrl+B से selected text bold होता है।"},
+      {topic:"MS Office",q:"Word में italic लगाने का shortcut?",o:["Ctrl+B","Ctrl+I","Ctrl+U","Ctrl+T"],a:1,e:"Ctrl+I से selected text italic होता है।"},
+      {topic:"MS Office",q:"Word में underline लगाने का shortcut?",o:["Ctrl+B","Ctrl+I","Ctrl+U","Ctrl+N"],a:2,e:"Ctrl+U से underline लगाया जाता है।"},
+      {topic:"MS Office",q:"Excel में save करने का shortcut?",o:["Ctrl+S","Ctrl+P","Ctrl+A","Ctrl+Q"],a:0,e:"Ctrl+S से file save होती है।"},
+      {topic:"MS Office",q:"MS Office में print dialog खोलने का shortcut?",o:["Ctrl+P","Ctrl+R","Ctrl+K","Ctrl+O"],a:0,e:"Ctrl+P से Print dialog खुलता है।"},
+
+      {topic:"Internet",q:"Internet पर पते को क्या कहते हैं?",o:["URL","CPU","IP file","RAM"],a:0,e:"Website का address URL कहलाता है।"},
+      {topic:"Internet",q:"Website को सुरक्षित दिखाने वाला protocol?",o:["HTTP","HTTPS","FTP","SMTP"],a:1,e:"HTTPS HTTP का encrypted और सुरक्षित रूप है।"},
+      {topic:"Internet",q:"Email भेजने का protocol कौन-सा है?",o:["SMTP","FTP","TCP","POP"],a:0,e:"SMTP email भेजने के लिए इस्तेमाल होता है।"},
+      {topic:"Internet",q:"किस service से webpage देख सकते हैं?",o:["Web Browser","Compiler","Printer","Scanner"],a:0,e:"Web browser webpage प्रस्तुत करता है।"},
+      {topic:"Internet",q:"IP का पूरा नाम?",o:["Internet Protocol","Internal Port","Internet Port","Input Process"],a:0,e:"IP का मतलब Internet Protocol है।"},
+      {topic:"Internet",q:"www का पूरा नाम क्या है?",o:["World Wide Web","World Web Window","Wide World Web","Web World Wide"],a:0,e:"www = World Wide Web।"},
+      {topic:"Internet",q:"Email address में कौन-सा symbol होता है?",o:["#","@","&","%"],a:1,e:"Email address में @ symbol जरूरी होता है।"},
+      {topic:"Internet",q:"ISP का मतलब क्या है?",o:["Internet Service Provider","Internal Software Protocol","Internet Security Port","International Server Package"],a:0,e:"ISP Internet Service Provider है।"},
+      {topic:"Internet",q:"Wi-Fi किसका उदाहरण है?",o:["Wireless Network","Wired Printer","CPU type","Storage"],a:0,e:"Wi-Fi wireless local network technology है।"},
+      {topic:"Internet",q:"Domain example कौन-सा है?",o:["google.com","A1:BB","C:\\Drive","RAM"],a:0,e:"google.com एक domain name example है।"},
+
+      {topic:"Networking",q:"LAN का पूरा नाम?",o:["Local Area Network","Large Area Network","Local Access Node","Link Area Net"],a:0,e:"LAN = Local Area Network।"},
+      {topic:"Networking",q:"कौन-सा device networks जोड़ता है?",o:["Router","Printer","Monitor","Keyboard"],a:0,e:"Router अलग networks के बीच data route करता है।"},
+      {topic:"Networking",q:"Hub किस layer का सामान्य device है?",o:["Physical","Application","Session","Presentation"],a:0,e:"Hub Physical layer पर data broadcast करता है।"},
+      {topic:"Networking",q:"Switch किसका काम करता है?",o:["MAC address से forwarding","Electricity supply","Printing","Scanning"],a:0,e:"Switch MAC address से LAN ports पर frames forward करता है।"},
+      {topic:"Networking",q:"किस cable में light pulse उपयोग होता है?",o:["Fiber Optic","Coaxial","UTP","Serial"],a:0,e:"Fiber optic cable प्रकाश के pulse से data भेजती है।"},
+      {topic:"Networking",q:"UTP cable का पूरा नाम?",o:["Unshielded Twisted Pair","Universal Twisted Port","Unshielded Transfer Port","Unified Twisted Pair"],a:0,e:"UTP = Unshielded Twisted Pair।"},
+      {topic:"Networking",q:"IPv4 address में कितने octets होते हैं?",o:["2","4","6","8"],a:1,e:"IPv4 32-bit होता है और 4 octets में लिखा जाता है।"},
+      {topic:"Networking",q:"Network की पहचान करने वाला address भाग?",o:["Network ID","Page number","File name","MAC only"],a:0,e:"IP में network portion को network ID कहते हैं।"},
+      {topic:"Networking",q:"Localhost का सामान्य IP?",o:["127.0.0.1","8.8.8.8","192.168.1.1","255.255.255.0"],a:0,e:"127.0.0.1 loopback/local host address है।"},
+      {topic:"Networking",q:"Network connectivity जांचने वाला command?",o:["ping","dir","cls","copy"],a:0,e:"ping ICMP echo packets से connectivity जांचता है।"},
+
+      {topic:"Cyber Security",q:"Virus से बचाव के लिए क्या जरूरी है?",o:["Antivirus","Paint","Calculator","File Explorer"],a:0,e:"Antivirus malware detect और remove करने में मदद करता है।"},
+      {topic:"Cyber Security",q:"मजबूत password में क्या होना चाहिए?",o:["Name only","Mixed characters","Birth date","123456"],a:1,e:"मजबूत password में uppercase, lowercase, number और symbol शामिल हों।"},
+      {topic:"Cyber Security",q:"Phishing क्या है?",o:["झूठे link से information चुराना","Printer repair","Disk formatting","File search"],a:0,e:"Phishing नकली website/message से संवेदनशील जानकारी चुराती है।"},
+      {topic:"Cyber Security",q:"सार्वजनिक Wi-Fi पर कौन-सा काम सावधानी से करें?",o:["Banking","Offline games","Desktop theme","Calculator"],a:0,e:"Public Wi-Fi पर financial/banking data साझा करते समय सावधानी रखें।"},
+      {topic:"Cyber Security",q:"Malware किसे कहते हैं?",o:["हानिकारक software","Keyboard","Monitor","Network cable"],a:0,e:"Malware ऐसे दुर्भावनापूर्ण software को कहते हैं जो नुकसान करता है।"},
+      {topic:"Cyber Security",q:"दो-step verification क्यों उपयोगी है?",o:["Extra login security","Speed बढ़ाने","Printer चलाने","Storage बढ़ाने"],a:0,e:"Two-factor authentication account की अतिरिक्त सुरक्षा देता है।"},
+      {topic:"Cyber Security",q:"Unknown attachment खोलने से पहले क्या करें?",o:["Source verify करें","तुरंत खोलें","Rename करें","Delete करें"],a:0,e:"Unknown attachments malware हो सकते हैं, इसलिए sender/source जांचें।"},
+      {topic:"Cyber Security",q:"Firewall का मुख्य कार्य?",o:["Traffic control/filter","Screen display","Printing","Word editing"],a:0,e:"Firewall authorized और unauthorized network traffic को नियंत्रित करता है।"},
+      {topic:"Cyber Security",q:"Backup का उद्देश्य?",o:["Data recovery","Screen बढ़ाना","Virus बनाना","Website speed"],a:0,e:"Backup से data loss होने पर recovery संभव होती है।"},
+      {topic:"Cyber Security",q:"Suspicious link पर क्या न करें?",o:["Click न करें","Source जांचें","Report करें","Ignore करें"],a:0,e:"अज्ञात या suspicious link पर क्लिक नहीं करना चाहिए।"},
+
+      {topic:"Hardware",q:"Motherboard पर कौन-सा component जुड़ता है?",o:["CPU/RAM","Printer paper","Mouse pad","Monitor stand"],a:0,e:"Motherboard पर CPU, RAM और अन्य components जुड़ते हैं।"},
+      {topic:"Hardware",q:"PSU किस device को supply देता है?",o:["Power","Mouse","Printer ink","Monitor cable"],a:0,e:"Power Supply Unit कंप्यूटर components को power देता है।"},
+      {topic:"Hardware",q:"SSD किस प्रकार का storage है?",o:["Solid State","Magnetic tape","Floppy","Optical"],a:0,e:"SSD solid-state storage technology है।"},
+      {topic:"Hardware",q:"HDD में data कहाँ रखा जाता है?",o:["Magnetic disks","Flash only","Optical only","Registers"],a:0,e:"HDD magnetic spinning disks पर data रखता है।"},
+      {topic:"Hardware",q:"GPU का उपयोग?",o:["Graphics processing","Printing","Typing","Networking only"],a:0,e:"GPU graphics और parallel processing के लिए है।"},
+      {topic:"Hardware",q:"कौन-सा port आधुनिक monitor जोड़ने में उपयोगी है?",o:["HDMI","PS/2","Serial","Parallel"],a:0,e:"HDMI digital audio/video monitor connection देता है।"},
+      {topic:"Hardware",q:"SMPS का पूरा नाम?",o:["Switched Mode Power Supply","System Main Processor","Storage Memory Port","Simple Memory Power"],a:0,e:"SMPS = Switched Mode Power Supply।"},
+      {topic:"Hardware",q:"UPS का मुख्य लाभ?",o:["Power failure पर backup","Printer speed","Internet speed","CPU cooling"],a:0,e:"UPS short power failure में backup और safe shutdown देता है।"},
+      {topic:"Hardware",q:"Keyboard किस प्रकार का device है?",o:["Input","Output","Storage","Network"],a:0,e:"Keyboard input device है।"},
+      {topic:"Hardware",q:"Speaker किस प्रकार का device है?",o:["Output","Input","Storage","Processing"],a:0,e:"Speaker audio output device है।"},
+
+      {topic:"Database",q:"DBMS का पूरा नाम?",o:["Database Management System","Data Base Memory Software","Digital Binary Machine System","Direct Base Management"],a:0,e:"DBMS = Database Management System।"},
+      {topic:"Database",q:"Table की horizontal row को क्या कहते हैं?",o:["Record","Field","Column only","Page"],a:0,e:"Table की horizontal entry को record कहते हैं।"},
+      {topic:"Database",q:"Table की vertical field को क्या कहते हैं?",o:["Column","Record","Row only","Index"],a:0,e:"Table की vertical field को column/field कहते हैं।"},
+      {topic:"Database",q:"Unique record पहचान के लिए कौन-सा key?",o:["Primary Key","Foreign only","Sort key","Password"],a:0,e:"Primary key हर record को uniquely पहचानता है।"},
+      {topic:"Database",q:"SQL का क्या अर्थ है?",o:["Structured Query Language","Simple Query Logic","System Query Link","Storage Query Language"],a:0,e:"SQL = Structured Query Language।"},
+      {topic:"Database",q:"Database से data देखने के लिए SQL command?",o:["SELECT","DELETE","INSERT","UPDATE"],a:0,e:"SELECT query data retrieve करती है।"},
+      {topic:"Database",q:"Database में data जोड़ने का SQL command?",o:["INSERT","SELECT","DROP","ALTER"],a:0,e:"INSERT command नए records जोड़ती है।"},
+      {topic:"Database",q:"Existing data बदलने का SQL command?",o:["UPDATE","DELETE","CREATE","JOIN"],a:0,e:"UPDATE existing records में changes करता है।"},
+      {topic:"Database",q:"Record हटाने का SQL command?",o:["DELETE","INSERT","SELECT","CREATE"],a:0,e:"DELETE selected rows हटाता है।"},
+      {topic:"Database",q:"MS Access किसका example है?",o:["DBMS","Browser","Compiler","OS"],a:0,e:"MS Access desktop database management application है।"},
+
+      {topic:"Programming",q:"Algorithm क्या है?",o:["समस्या हल करने के चरण","Program only","CPU","Database"],a:0,e:"Algorithm step-by-step logical solution है।"},
+      {topic:"Programming",q:"Flowchart किसका graphical form है?",o:["Algorithm","Database only","Printer","Memory"],a:0,e:"Flowchart algorithm/process को symbols से दर्शाता है।"},
+      {topic:"Programming",q:"C++ किस प्रकार की भाषा है?",o:["Programming","Markup","Protocol","Database"],a:0,e:"C++ एक programming language है।"},
+      {topic:"Programming",q:"HTML किसे define करने के लिए है?",o:["Web page structure","CPU","OS","Database server"],a:0,e:"HTML web page का structure बनाता है।"},
+      {topic:"Programming",q:"CSS का उपयोग?",o:["Web page styling","Database query","OS boot","Network cable"],a:0,e:"CSS web page की presentation और styling करता है।"},
+      {topic:"Programming",q:"JavaScript किसके लिए उपयोग होता है?",o:["Web interactivity","Printer hardware","BIOS only","Network cable"],a:0,e:"JavaScript web pages को interactive बनाता है।"},
+      {topic:"Programming",q:"Variable क्या रखता है?",o:["Data/value","Cable","Monitor","Printer"],a:0,e:"Variable program में data store करने वाली named location है।"},
+      {topic:"Programming",q:"Loop का उद्देश्य?",o:["बार-बार statements चलाना","Memory format","Printer reset","Network join"],a:0,e:"Loop condition आधारित repetitions करता है।"},
+      {topic:"Programming",q:"Compiler क्या करता है?",o:["Source code को machine code में बदलना","Printing","Scanning","Networking"],a:0,e:"Compiler source code को executable/machine representation में बदलता है।"},
+      {topic:"Programming",q:"Bug का मतलब?",o:["Program error","Computer virus only","Network cable","Hardware box"],a:0,e:"Bug software में defect/error है।"},
+
+      {topic:"Safety",q:"Electrical safety में कौन-सा use करना चाहिए?",o:["Insulated tools","Wet hands","Open wires","Bare feet"],a:0,e:"Insulated tools electric shock risk कम करते हैं।"},
+      {topic:"Safety",q:"Computer cleaning से पहले क्या करें?",o:["Power unplug करें","Monitor चमकाएं","Internet खोलें","RAM निकालें"],a:0,e:"Cleaning से पहले power disconnect करना सुरक्षित है।"},
+      {topic:"Safety",q:"Ergonomic setup में monitor कहाँ हो?",o:["Eye level पर","Floor पर","बहुत ऊपर","पीठ के पीछे"],a:0,e:"Monitor आँखों के स्तर पर रखना अच्छा ergonomic setup है।"},
+      {topic:"Safety",q:"Cables को floor पर कैसे रखें?",o:["Cable cover से सुरक्षित","Loose छोडें","Wet area में","Door के नीचे"],a:0,e:"Loose cables trips और damage का कारण बन सकती हैं।"},
+      {topic:"Safety",q:"खराब smelling smoke दिखे तो?",o:["Power बंद करें और expert बुलाएं","जारी रखें","Fan बंद न करें","Water डालें"],a:0,e:"Smoke पर तुरंत equipment बंद कर तकनीशियन से मदद लें।"},
+      {topic:"Safety",q:"Static discharge से electronics कैसे बचाएँ?",o:["ESD wrist strap","Metal हाथ","Loose carpet","Wet cloth"],a:0,e:"ESD wrist strap static discharge से components बचाता है।"},
+      {topic:"Safety",q:"Heavy PC को कहाँ lift करें?",o:["दोनों हाथों और proper posture से","एक hand से ऊपर","Back मोड़कर","Running में"],a:0,e:"Heavy objects lift करते समय proper posture रखें।"},
+      {topic:"Safety",q:"छोटी workplace fire के लिए कौन-सा extinguisher?",o:["Equipment-rated extinguisher","पानी","कपड़ा","कागज"],a:0,e:"Electrical fire पर equipment-rated fire extinguisher का उपयोग करें।"},
+      {topic:"Safety",q:"कंप्यूटर पर खाना रखने से क्या नुकसान?",o:["Spills और debris","Speed बढ़ती","RAM बढ़ती","Storage साफ"],a:0,e:"भोजन liquid spills और dust का risk बढ़ाता है।"},
+      {topic:"Safety",q:"Lab में PPE किस समय चुनें?",o:["कार्य के अनुसार","Kभी नहीं","सोते समय","खाने के समय"],a:0,e:"Task risk के अनुसार सही PPE पहनें।"}
+    ];
+
+    let correct = 0;
+    let wrong = 0;
+    const answered = new Map();
+    const topics = [...new Set(mcqs.map(x => x.topic))];
+    const topicSelect = document.getElementById("topic");
+    topics.forEach(topic => {
+      const option = document.createElement("option");
+      option.value = topic;
+      option.textContent = topic;
+      topicSelect.appendChild(option);
+    });
+
+    function render() {
+      const search = document.getElementById("search").value.trim().toLowerCase();
+      const topic = topicSelect.value;
+      const container = document.getElementById("questions");
+      container.innerHTML = "";
+      const filtered = mcqs.filter(item =>
+        (!topic || item.topic === topic) &&
+        (!search || `${item.topic} ${item.q} ${item.o.join(" ")}`.toLowerCase().includes(search))
+      );
+
+      document.getElementById("total").textContent = mcqs.length;
+      filtered.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "q-card";
+        const number = mcqs.indexOf(item) + 1;
+        const previousAnswer = answered.get(number);
+        if (previousAnswer !== undefined) card.dataset.answered = "true";
+        card.innerHTML = `<div class="q-top"><span>प्रश्न ${number}</span><span class="topic-badge">${item.topic}</span></div>
+          <div class="question">${item.q}</div><div class="options"></div><div class="explain">${item.e}</div>`;
+        if (previousAnswer !== undefined) card.querySelector(".explain").classList.add("show");
+        const options = card.querySelector(".options");
+        item.o.forEach((text, optionIndex) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "option";
+          button.textContent = `${String.fromCharCode(65 + optionIndex)}. ${text}`;
+          if (previousAnswer !== undefined) {
+            button.disabled = true;
+            if (optionIndex === item.a) button.classList.add("correct");
+            if (optionIndex === previousAnswer && optionIndex !== item.a) button.classList.add("wrong");
+          }
+          button.addEventListener("click", () => {
+            if (card.dataset.answered) return;
+            card.dataset.answered = "true";
+            answered.set(number, optionIndex);
+            const buttons = options.querySelectorAll("button");
+            buttons.forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.a) b.classList.add("correct");
+            });
+            if (optionIndex !== item.a) {
+              button.classList.add("wrong");
+              wrong++;
+              document.getElementById("wrong").textContent = wrong;
+            } else {
+              correct++;
+              document.getElementById("correct").textContent = correct;
+            }
+            document.getElementById("score").textContent = correct;
+            card.querySelector(".explain").classList.add("show");
+          });
+          options.appendChild(button);
+        });
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("search").addEventListener("input", render);
+    topicSelect.addEventListener("change", render);
+    document.getElementById("reset").addEventListener("click", () => {
+      correct = 0;
+      wrong = 0;
+      answered.clear();
+      document.getElementById("correct").textContent = "0";
+      document.getElementById("wrong").textContent = "0";
+      document.getElementById("score").textContent = "0";
+      document.getElementById("search").value = "";
+      topicSelect.value = "";
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
